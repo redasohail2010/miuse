@@ -549,7 +549,13 @@ jobs:
               var customBgPath by mutableStateOf<String?>(null)
           }
 
-          fun t(s: String) = s.split("|").let { if (T.ar) it.getOrElse(1) { it[0] } else it[0] }
+          fun t(s: String): String {
+              val parts = s.split("|")
+              val french = parts.getOrNull(0).orEmpty()
+              val arabic = parts.getOrNull(1) ?: french
+
+              return if (T.ar) arabic else french
+          }
           private val Blue get() = if (T.dark) androidx.compose.ui.graphics.lerp(T.accent, Color.White, 0.35f) else T.accent
           private val Navy get() = androidx.compose.ui.graphics.lerp(T.accent, Color.Black, 0.55f)
           private val Gray get() = if (T.dark) Color(0xFF9A9CB8) else Color(0xFF7D7F96)
