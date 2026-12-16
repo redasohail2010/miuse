@@ -91,8 +91,32 @@ jobs:
           cat > app/src/main/res/drawable/widget_bg.xml <<'EOF'
           <?xml version="1.0" encoding="utf-8"?>
           <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
-              <solid android:color="#15162B" />
-              <corners android:radius="24dp" />
+              <gradient
+                  android:angle="0"
+                  android:endColor="#1D1F3B"
+                  android:startColor="#121326" />
+              <corners android:radius="26dp" />
+              <stroke
+                  android:width="1dp"
+                  android:color="#343764" />
+          </shape>
+          EOF
+
+          cat > app/src/main/res/drawable/widget_cover_bg.xml <<'EOF'
+          <?xml version="1.0" encoding="utf-8"?>
+          <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+              <gradient
+                  android:angle="135"
+                  android:endColor="#B45CFF"
+                  android:startColor="#3A4BFF" />
+              <corners android:radius="16dp" />
+          </shape>
+          EOF
+
+          cat > app/src/main/res/drawable/widget_play_btn.xml <<'EOF'
+          <?xml version="1.0" encoding="utf-8"?>
+          <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="oval">
+              <solid android:color="#FFE6C4" />
           </shape>
           EOF
 
@@ -105,11 +129,23 @@ jobs:
               android:background="@drawable/widget_bg"
               android:gravity="center_vertical"
               android:orientation="horizontal"
-              android:padding="14dp">
+              android:padding="12dp">
+
+              <ImageView
+                  android:id="@+id/widget_cover"
+                  android:layout_width="54dp"
+                  android:layout_height="54dp"
+                  android:background="@drawable/widget_cover_bg"
+                  android:contentDescription="Cover"
+                  android:padding="13dp"
+                  android:src="@android:drawable/ic_media_play"
+                  android:tint="#FFFFFF" />
 
               <LinearLayout
                   android:layout_width="0dp"
                   android:layout_height="wrap_content"
+                  android:layout_marginStart="12dp"
+                  android:layout_marginEnd="8dp"
                   android:layout_weight="1"
                   android:orientation="vertical">
 
@@ -117,11 +153,12 @@ jobs:
                       android:id="@+id/widget_title"
                       android:layout_width="match_parent"
                       android:layout_height="wrap_content"
-                      android:ellipsize="end"
-                      android:maxLines="1"
+                      android:ellipsize="marquee"
+                      android:marqueeRepeatLimit="marquee_forever"
+                      android:singleLine="true"
                       android:text="miuse"
                       android:textColor="#FFFFFF"
-                      android:textSize="16sp"
+                      android:textSize="15sp"
                       android:textStyle="bold" />
 
                   <TextView
@@ -131,37 +168,39 @@ jobs:
                       android:layout_marginTop="2dp"
                       android:ellipsize="end"
                       android:maxLines="1"
-                      android:text="Tap to play"
+                      android:text="Lark Style • Tap to play"
                       android:textColor="#B8BCEB"
-                      android:textSize="13sp" />
+                      android:textSize="12sp" />
               </LinearLayout>
 
               <ImageButton
                   android:id="@+id/btn_prev"
-                  android:layout_width="40dp"
-                  android:layout_height="40dp"
+                  android:layout_width="36dp"
+                  android:layout_height="36dp"
                   android:background="?android:attr/selectableItemBackgroundBorderless"
                   android:contentDescription="Previous"
                   android:src="@android:drawable/ic_media_previous"
-                  android:tint="#FFFFFF" />
+                  android:tint="#E5E7FF" />
 
               <ImageButton
                   android:id="@+id/btn_play"
-                  android:layout_width="44dp"
-                  android:layout_height="44dp"
-                  android:background="?android:attr/selectableItemBackgroundBorderless"
+                  android:layout_width="42dp"
+                  android:layout_height="42dp"
+                  android:layout_marginHorizontal="4dp"
+                  android:background="@drawable/widget_play_btn"
                   android:contentDescription="Play or Pause"
+                  android:padding="9dp"
                   android:src="@android:drawable/ic_media_play"
-                  android:tint="#FFE6C4" />
+                  android:tint="#1A1614" />
 
               <ImageButton
                   android:id="@+id/btn_next"
-                  android:layout_width="40dp"
-                  android:layout_height="40dp"
+                  android:layout_width="36dp"
+                  android:layout_height="36dp"
                   android:background="?android:attr/selectableItemBackgroundBorderless"
                   android:contentDescription="Next"
                   android:src="@android:drawable/ic_media_next"
-                  android:tint="#FFFFFF" />
+                  android:tint="#E5E7FF" />
           </LinearLayout>
           EOF
 
@@ -169,8 +208,8 @@ jobs:
           <?xml version="1.0" encoding="utf-8"?>
           <appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
               android:initialLayout="@layout/music_widget"
-              android:minWidth="250dp"
-              android:minHeight="68dp"
+              android:minWidth="260dp"
+              android:minHeight="76dp"
               android:resizeMode="horizontal|vertical"
               android:updatePeriodMillis="0"
               android:widgetCategory="home_screen" />
@@ -358,6 +397,10 @@ jobs:
                       val views = RemoteViews(context.packageName, R.layout.music_widget)
                       views.setTextViewText(R.id.widget_title, title)
                       views.setTextViewText(R.id.widget_artist, artist)
+                      views.setImageViewResource(
+                          R.id.widget_cover,
+                          if (isPlaying) android.R.drawable.ic_media_pause else android.R.drawable.ic_media_play
+                      )
                       views.setImageViewResource(
                           R.id.btn_play,
                           if (isPlaying) android.R.drawable.ic_media_pause else android.R.drawable.ic_media_play
@@ -556,6 +599,7 @@ jobs:
 
               return if (T.ar) arabic else french
           }
+
           private val Blue get() = if (T.dark) androidx.compose.ui.graphics.lerp(T.accent, Color.White, 0.35f) else T.accent
           private val Navy get() = androidx.compose.ui.graphics.lerp(T.accent, Color.Black, 0.55f)
           private val Gray get() = if (T.dark) Color(0xFF9A9CB8) else Color(0xFF7D7F96)
@@ -698,6 +742,67 @@ jobs:
               }
           }
 
+          @OptIn(ExperimentalMaterial3Api::class)
+          @Composable
+          fun CleanSongSlider(
+              value: Float,
+              valueRange: ClosedFloatingPointRange<Float>,
+              onValueChange: (Float) -> Unit,
+              onValueChangeFinished: () -> Unit,
+              activeColor: Color,
+              inactiveColor: Color,
+              modifier: Modifier = Modifier
+          ) {
+              Slider(
+                  value = value,
+                  onValueChange = onValueChange,
+                  valueRange = valueRange,
+                  onValueChangeFinished = onValueChangeFinished,
+                  modifier = modifier,
+                  thumb = {
+                      Box(
+                          Modifier
+                              .size(14.dp)
+                              .clip(CircleShape)
+                              .background(activeColor)
+                      )
+                  },
+                  track = { sliderState ->
+                      val start = valueRange.start
+                      val end = valueRange.endInclusive
+                      val fraction = if (end > start) {
+                          ((sliderState.value - start) / (end - start)).coerceIn(0f, 1f)
+                      } else 0f
+                      Box(
+                          Modifier
+                              .fillMaxWidth()
+                              .height(14.dp),
+                          contentAlignment = Alignment.CenterStart
+                      ) {
+                          Box(
+                              Modifier
+                                  .fillMaxWidth()
+                                  .height(4.dp)
+                                  .clip(CircleShape)
+                                  .background(inactiveColor)
+                          )
+                          Box(
+                              Modifier
+                                  .fillMaxWidth(fraction)
+                                  .height(4.dp)
+                                  .clip(CircleShape)
+                                  .background(activeColor)
+                          )
+                      }
+                  },
+                  colors = SliderDefaults.colors(
+                      thumbColor = activeColor,
+                      activeTrackColor = activeColor,
+                      inactiveTrackColor = inactiveColor
+                  )
+              )
+          }
+
           fun fmt(ms: Int): String {
               val s = (ms / 1000).coerceAtLeast(0)
               return (s / 60).toString() + ":" + (s % 60).toString().padStart(2, '0')
@@ -724,7 +829,7 @@ jobs:
                           val tr = android.graphics.Color.TRANSPARENT
                           enableEdgeToEdge(SystemBarStyle.auto(tr, tr) { T.dark }, SystemBarStyle.auto(tr, tr) { T.dark })
                       }
-                      CompositionLocalProvider(LocalLayoutDirection provides if (T.ar) LayoutDirection.Rtl else LayoutDirection.Ltr) {
+                      CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
                           MaterialTheme(colorScheme = if (T.dark) darkColorScheme(primary = Blue) else lightColorScheme(primary = Blue)) {
                               Root()
                           }
@@ -1262,12 +1367,13 @@ jobs:
                                                       }
                                                   }
                                               }
-                                              Slider(
+                                              CleanSongSlider(
                                                   value = pos.coerceIn(0, maxOf(dur, 1)).toFloat(),
-                                                  onValueChange = { seeking = true; pos = it.toInt() },
                                                   valueRange = 0f..maxOf(dur, 1).toFloat(),
+                                                  onValueChange = { seeking = true; pos = it.toInt() },
                                                   onValueChangeFinished = { ctl?.seekTo(pos.toLong()); seeking = false },
-                                                  colors = SliderDefaults.colors(thumbColor = cream, activeTrackColor = cream, inactiveTrackColor = Color(0x44FFFFFF))
+                                                  activeColor = cream,
+                                                  inactiveColor = Color(0x44FFFFFF)
                                               )
                                               Row(Modifier.fillMaxWidth()) {
                                                   Text(fmt(pos), color = soft, fontSize = 13.sp, modifier = Modifier.weight(1f))
